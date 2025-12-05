@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MindBridge – Rural Mental Health Screening Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --accent:#10b981;
+      --danger:#ef4444;
+      --warning:#f97316;
+      --bg:#0b1020;
+      --bg-card:#111827;
+      --bg-soft:#020617;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --border:#1f2937;
+      --radius:12px;
+      --shadow:0 22px 45px rgba(0,0,0,0.45);
+      --transition:0.25s ease;
+      --font-main:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:var(--font-main);
+      background:radial-gradient(circle at top,#1d283a,#020617 48%,#020617 100%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:30px 10px;
+    }
+    .app-shell{
+      width:100%;
+      max-width:1200px;
+      background:linear-gradient(145deg,#020617 0%,#020617 55%,#0b1120 100%);
+      border-radius:18px;
+      border:1px solid rgba(148,163,184,0.15);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:280px 1fr;
+      position:relative;
+    }
+    @media(max-width:900px){
+      .app-shell{grid-template-columns:1fr;}
+      .sidebar{border-right:none;border-bottom:1px solid var(--border);}
+    }
+    /* Glow decoration */
+    .glow{
+      position:absolute;
+      width:260px;
+      height:260px;
+      border-radius:999px;
+      background:radial-gradient(circle,#2563eb33,#11182700 60%);
+      top:-60px;
+      right:-40px;
+      filter:blur(2px);
+      pointer-events:none;
+    }
+
+    .sidebar{
+      padding:22px 20px 26px;
+      background:radial-gradient(circle at top left,#0f172a,#020617 60%);
+      border-right:1px solid var(--border);
+      position:relative;
+      z-index:1;
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:18px;
+    }
+    .logo-circle{
+      width:34px;height:34px;border-radius:999px;
+      background:conic-gradient(from 220deg,#22c55e,#3b82f6,#a855f7,#22c55e);
+      padding:2px;
+    }
+    .logo-inner{
+      width:100%;height:100%;border-radius:999px;
+      background:#020617;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:17px;color:#93c5fd;
+    }
+    .logo-text-main{font-weight:700;font-size:20px;}
+    .logo-text-sub{font-size:12px;color:var(--muted);}
+    .tagline{
+      font-size:13px;
+      color:#9ca3af;
+      line-height:1.5;
+      margin-bottom:20px;
+    }
+
+    .nav-section-title{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      color:#6b7280;
+      margin:16px 0 6px;
+    }
+    .nav-list{list-style:none;}
+    .nav-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 10px;
+      border-radius:10px;
+      font-size:13px;
+      color:#e5e7eb;
+      cursor:pointer;
+      transition:var(--transition);
+    }
+    .nav-item span.icon{
+      width:20px;height:20px;border-radius:999px;
+      background:rgba(37,99,235,0.18);
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;color:#93c5fd;
+    }
+    .nav-item.active,
+    .nav-item:hover{
+      background:linear-gradient(135deg,rgba(37,99,235,0.42),rgba(8,47,73,0.8));
+      box-shadow:0 8px 25px rgba(37,99,235,0.45);
+    }
+    .nav-item small{color:#9ca3af;font-size:11px;}
+
+    .sidebar-bottom{
+      margin-top:22px;
+      padding-top:14px;
+      border-top:1px dashed rgba(55,65,81,0.7);
+      font-size:11px;
+      color:#9ca3af;
+    }
+    .status-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 9px;
+      border-radius:999px;
+      background:rgba(16,185,129,0.12);
+      color:#6ee7b7;
+      font-size:11px;
+      margin-top:8px;
+    }
+    .status-dot{
+      width:7px;height:7px;border-radius:999px;background:#22c55e;
+      box-shadow:0 0 10px rgba(34,197,94,0.8);
+    }
+
+    /* Main */
+    .main{
+      position:relative;
+      z-index:0;
+      padding:22px 26px 26px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+    }
+    .headline{
+      font-size:20px;
+      font-weight:600;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .headline span.sub{
+      font-size:13px;
+      color:#9ca3af;
+      font-weight:400;
+    }
+    .headline b{
+      color:#93c5fd;
+    }
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      font-size:11px;
+    }
+    .chip{
+      border-radius:999px;
+      padding:4px 8px;
+      background:rgba(15,23,42,0.9);
+      border:1px solid rgba(148,163,184,0.3);
+      color:#9ca3af;
+    }
+    .chip strong{color:#e5e7eb;font-weight:500;}
+
+    .profile-pill{
+      background:rgba(15,23,42,0.95);
+      border-radius:999px;
+      padding:6px 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(148,163,184,0.35);
+      font-size:12px;
+      color:#e5e7eb;
+    }
+    .avatar{
+      width:26px;height:26px;border-radius:999px;
+      background:radial-gradient(circle at 30% 20%,#facc15,#fb923c 45%,#b91c1c 120%);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:13px;color:#020617;
+    }
+
+    /* Cards */
+    .grid-two{
+      display:grid;
+      grid-template-columns:1.4fr 1.1fr;
+      gap:14px;
+    }
+    @media(max-width:900px){
+      .grid-two{grid-template-columns:1fr;}
+    }
+    .card{
+      background:radial-gradient(circle at top left,#020617,#020617 58%,#020617);
+      border-radius:var(--radius);
+      border:1px solid rgba(55,65,81,0.9);
+      padding:16px 16px 14px;
+      box-shadow:0 14px 30px rgba(0,0,0,0.55);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius:inherit;
+      padding:1px;
+      background:linear-gradient(135deg,rgba(59,130,246,0.65),rgba(16,185,129,0.25),rgba(129,140,248,0.4));
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;
+      mask-composite:exclude;
+      opacity:0.8;
+      pointer-events:none;
+    }
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .card-title{
+      font-size:14px;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .pill-mini{
+      font-size:10px;
+      padding:3px 7px;
+      border-radius:999px;
+      background:rgba(37,99,235,0.2);
+      color:#bfdbfe;
+      border:1px solid rgba(37,99,235,0.5);
+    }
+    .card-sub{
+      font-size:11px;
+      color:#9ca3af;
+    }
+
+    /* Forms */
+    form{font-size:13px;color:#e5e7eb;}
+    .field-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    @media(max-width:700px){
+      .field-row{grid-template-columns:1fr;}
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    label{font-size:12px;color:#9ca3af;}
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea{
+      background:#020617;
+      border-radius:8px;
+      border:1px solid #1f2937;
+      padding:7px 9px;
+      color:#e5e7eb;
+      font-size:13px;
+      outline:none;
+      transition:var(--transition);
+    }
+    textarea{min-height:56px;resize:vertical;}
+    input:focus,select:focus,textarea:focus{
+      border-color:#3b82f6;
+      box-shadow:0 0 0 1px rgba(59,130,246,0.5);
+    }
+
+    .btn-row{
+      display:flex;
+      gap:8px;
+      margin-top:6px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      font-size:12px;
+      border-radius:999px;
+      padding:7px 14px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:var(--transition);
+      font-weight:500;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#2563eb,#4f46e5);
+      color:white;
+      box-shadow:0 12px 25px rgba(59,130,246,0.6);
+    }
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 32px rgba(59,130,246,0.7);}
+    .btn-ghost{
+      background:rgba(15,23,42,0.9);
+      border:1px solid rgba(148,163,184,0.4);
+      color:#e5e7eb;
+    }
+    .btn-ghost:hover{background:#020617;}
+
+    .tag-small{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      font-size:10px;
+      padding:2px 6px;
+      border-radius:999px;
+      background:rgba(15,23,42,0.95);
+      border:1px solid rgba(148,163,184,0.4);
+      color:#9ca3af;
+    }
+    .tag-small span.circle{
+      width:7px;height:7px;border-radius:999px;background:#22c55e;
+    }
+
+    /* Risk panel */
+    .risk-score{
+      font-size:28px;
+      font-weight:700;
+    }
+    .risk-label{
+      font-size:13px;
+      font-weight:600;
+      margin-top:4px;
+    }
+    .risk-low{color:#22c55e;}
+    .risk-moderate{color:#facc15;}
+    .risk-high{color:#f97316;}
+    .risk-crisis{color:#ef4444;}
+    .risk-bar-wrap{
+      margin-top:10px;
+      height:9px;
+      border-radius:999px;
+      background:#020617;
+      border:1px solid #1f2937;
+      overflow:hidden;
+    }
+    .risk-bar{
+      height:100%;
+      width:0%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,#22c55e,#facc15,#fb923c,#ef4444);
+      transition:width 0.45s ease-out;
+    }
+    .risk-meta{
+      font-size:11px;
+      color:#9ca3af;
+      margin-top:6px;
+    }
+    .ref-card{
+      margin-top:10px;
+      padding:8px 10px;
+      border-radius:10px;
+      background:rgba(15,23,42,0.9);
+      border:1px solid rgba(55,65,81,0.9);
+      font-size:11px;
+    }
+    .ref-title{
+      font-weight:600;
+      margin-bottom:4px;
+      font-size:12px;
+    }
+    .ref-chip{
+      display:inline-block;
+      margin-top:4px;
+      margin-right:4px;
+      padding:3px 7px;
+      border-radius:999px;
+      background:rgba(31,41,55,0.9);
+      color:#9ca3af;
+      font-size:10px;
+    }
+
+    /* Dashboard / log */
+    .log-list{
+      list-style:none;
+      max-height:220px;
+      overflow:auto;
+      margin-top:6px;
+      padding-right:4px;
+      font-size:11px;
+    }
+    .log-item{
+      padding:6px 6px;
+      border-radius:9px;
+      border:1px solid rgba(31,41,55,0.95);
+      background:rgba(15,23,42,0.9);
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      margin-bottom:5px;
+    }
+    .log-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:11px;
+    }
+    .badge{
+      padding:2px 6px;
+      border-radius:999px;
+      font-size:10px;
+      font-weight:500;
+    }
+    .badge-low{background:rgba(34,197,94,0.18);color:#6ee7b7;}
+    .badge-moderate{background:rgba(250,204,21,0.2);color:#facc15;}
+    .badge-high{background:rgba(249,115,22,0.2);color:#fed7aa;}
+    .badge-crisis{background:rgba(248,113,113,0.22);color:#fecaca;}
+    .log-meta{color:#9ca3af;}
+
+    /* References page */
+    .refs{
+      font-size:11px;
+      color:#9ca3af;
+      line-height:1.5;
+      padding-left:16px;
+    }
+    .refs li{margin-bottom:4px;}
+    a{color:#93c5fd;text-decoration:none;}
+    a:hover{text-decoration:underline;}
+    .hidden{display:none;}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="glow"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-circle"><div class="logo-inner">MB</div></div>
+      <div>
+        <div class="logo-text-main">MindBridge</div>
+        <div class="logo-text-sub">AI + Community Health Workers</div>
+      </div>
+    </div>
+    <p class="tagline">
+      Prototype for democratizing mental‑health screening in rural &amp; low‑income
+      communities using multimodal AI and trusted Community Health Workers.
+    </p>
+
+    <div class="nav-section-title">Prototype Sections</div>
+    <ul class="nav-list">
+      <li class="nav-item active" data-view="screening">
+        <span class="icon">🩺</span>
+        <div>
+          <div>Screening &amp; CHW Console</div>
+          <small>Capture visit, run AI‑assisted risk scoring</small>
+        </div>
+      </li>
+      <li class="nav-item" data-view="dashboard">
+        <span class="icon">📊</span>
+        <div>
+          <div>Community Dashboard</div>
+          <small>Aggregate risk &amp; follow‑up overview</small>
+        </div>
+      </li>
+      <li class="nav-item" data-view="references">
+        <span class="icon">📚</span>
+        <div>
+          <div>Evidence &amp; References</div>
+          <small>WHO, NIH, CHW mental‑health studies</small>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sidebar-bottom">
+      <div>Designed for:</div>
+      <div class="chip-row" style="margin-top:6px;">
+        <span class="chip"><strong>Rural India</strong> &amp; LMICs</span>
+        <span class="chip">Low‑bandwidth / SMS‑ready</span>
+        <span class="chip">Early intervention focus</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        MVP prototype &bull; Offline‑aware design
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="header-top">
+      <div>
+        <div class="headline">
+          MindBridge Community Screening Console
+          <span class="sub">
+            Mental Health Crisis in Rural &amp; Low‑Income Communities:
+            <b>Accessibility Gap</b>
+          </span>
+        </div>
+        <div class="chip-row" style="margin-top:6px;">
+          <span class="chip">Mode: <strong>Prototype / Demo</strong></span>
+          <span class="chip">Multimodal: <strong>Voice + Text + Behaviour</strong></span>
+          <span class="chip">Role: <strong>Community Health Worker</strong></span>
+        </div>
+      </div>
+      <div class="profile-pill">
+        <div class="avatar">CH</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;">CHW: Asha / Frontline Worker</div>
+          <div style="font-size:11px;color:#9ca3af;">Secure demo session • No real data stored</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: SCREENING -->
+    <section id="view-screening">
+      <div class="grid-two">
+        <!-- LEFT: forms -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                Visit &amp; Participant Details
+                <span class="pill-mini">Step 1 of 2</span>
+              </div>
+              <div class="card-sub">
+                Capture minimal data to preserve privacy; system stores only anonymous IDs.
+              </div>
+            </div>
+            <span class="tag-small">
+              <span class="circle"></span> CHW‑assisted intake
+            </span>
+          </div>
+
+          <form id="intake-form">
+            <div class="field-row">
+              <div class="field">
+                <label>Anonymous Participant ID</label>
+                <input type="text" id="pid" placeholder="Auto‑generate or enter code" />
+              </div>
+              <div class="field">
+                <label>Age (approx.)</label>
+                <input type="number" id="age" min="10" max="100" placeholder="years" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Gender (self‑reported)</label>
+                <select id="gender">
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Non‑binary</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Location Type</label>
+                <select id="location">
+                  <option value="">Select</option>
+                  <option>Remote village</option>
+                  <option>Small town</option>
+                  <option>Urban slum</option>
+                  <option>Other low‑income area</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Contact Mode</label>
+                <select id="mode">
+                  <option value="in-person">In‑person with CHW</option>
+                  <option value="sms">SMS‑only (low connectivity)</option>
+                  <option value="call">Voice call / IVR</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Language</label>
+                <select id="lang">
+                  <option>Local language</option>
+                  <option>Hindi</option>
+                  <option>English</option>
+                </select>
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px dashed #1f2937;margin:10px 0 8px;" />
+
+            <div class="card-header" style="margin-bottom:4px;">
+              <div>
+                <div class="card-title" style="font-size:13px;">
+                  Symptom Snapshot &amp; Risk Cues
+                </div>
+                <div class="card-sub">
+                  CHW asks questions verbally; answers summarized here for AI scoring.
+                </div>
+              </div>
+              <span class="pill-mini">Step 2 of 2</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>Low mood / loss of interest (0–3)</label>
+                <select id="q1">
+                  <option value="0">0 – None</option>
+                  <option value="1">1 – Mild</option>
+                  <option value="2">2 – Noticeable</option>
+                  <option value="3">3 – Severe / daily</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Sleep / appetite changes (0–3)</label>
+                <select id="q2">
+                  <option value="0">0 – None</option>
+                  <option value="1">1 – Mild</option>
+                  <option value="2">2 – Noticeable</option>
+                  <option value="3">3 – Severe</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>Ability to work / study / care for self (0–3)</label>
+                <select id="q3">
+                  <option value="0">0 – No impact</option>
+                  <option value="1">1 – Mild impact</option>
+                  <option value="2">2 – Moderate</option>
+                  <option value="3">3 – Unable to function</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Any thoughts of self‑harm or suicide? (0–3)</label>
+                <select id="q4">
+                  <option value="0">0 – No</option>
+                  <option value="1">1 – Vague / passive</option>
+                  <option value="2">2 – Frequent thoughts</option>
+                  <option value="3">3 – Plan / intent / attempt</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>CHW observations (speech, behaviour, family concerns)</label>
+              <textarea id="notes" placeholder="E.g., very flat voice, crying, stopped going to work, family worried..."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="generateRandomId()">Auto‑generate ID</button>
+              <button type="button" class="btn-primary" onclick="runRiskAssessment()">
+                Run AI‑assisted Risk Assessment
+              </button>
+            </div>
+            <div id="offlineNote" style="margin-top:6px;font-size:11px;color:#9ca3af;display:none;">
+              ⚠ Connectivity low – data will be cached locally and synced when online (simulated).
+            </div>
+          </form>
+        </div>
+
+        <!-- RIGHT: risk + referrals -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                Risk Summary &amp; Referral Suggestions
+                <span class="pill-mini" id="risk-pill">Awaiting screening</span>
+              </div>
+              <div class="card-sub">
+                Lightweight scoring engine inspired by validated tools
+                (PHQ‑9 / GAD‑7 style) and WHO mhGAP guidance.
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="risk-score" id="risk-score">--</div>
+            <div class="risk-label" id="risk-label">No assessment yet</div>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar" id="risk-bar"></div>
+            </div>
+            <div class="risk-meta" id="risk-meta">
+              Once you run an assessment, the AI assistant will suggest a risk level
+              and appropriate next steps for the CHW.
+            </div>
+
+            <div class="ref-card" id="ref-card" style="margin-top:14px;">
+              <div class="ref-title">Recommended Immediate Action</div>
+              <div id="ref-body">
+                Awaiting screening. Urgent risk (suicidal intent, violence, delirium)
+                should always trigger emergency referral regardless of score.
+              </div>
+              <div id="ref-tags" style="margin-top:6px;">
+                <span class="ref-chip">WHO World Mental Health Report[web:22]</span>
+                <span class="ref-chip">Rural mental‑health disparities[web:6]</span>
+              </div>
+            </div>
+
+            <div class="ref-card" style="margin-top:10px;">
+              <div class="ref-title">CHW Follow‑up Scheduler (Demo)</div>
+              <div style="font-size:11px;color:#9ca3af;">
+                The system can create automatic reminders for CHW follow‑up visits.
+                Choose an interval:
+              </div>
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn-ghost" onclick="setFollowup(7)">7 days</button>
+                <button type="button" class="btn-ghost" onclick="setFollowup(30)">30 days</button>
+                <button type="button" class="btn-ghost" onclick="setFollowup(90)">90 days</button>
+              </div>
+              <div id="followupMsg" style="margin-top:6px;font-size:11px;color:#e5e7eb;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: DASHBOARD -->
+    <section id="view-dashboard" class="hidden">
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                Community Snapshot (Demo)
+                <span class="pill-mini">Auto‑aggregated</span>
+              </div>
+              <div class="card-sub">
+                Shows distribution of recent screenings captured on this device
+                only – no external server required in prototype.
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;margin-bottom:6px;">
+            This approximates what a supervisor dashboard would display: counts
+            by risk level, rough age mix, and common referral types.
+          </div>
+          <ul class="log-list" id="log-list">
+            <!-- populated by JS -->
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                Design Notes: Technical Strategy
+              </div>
+              <div class="card-sub">
+                High‑level architecture choices to turn this prototype into
+                a real product.
+              </div>
+            </div>
+          </div>
+          <ul style="font-size:12px;color:#e5e7eb;line-height:1.55;margin-left:16px;">
+            <li>
+              Backend: Python (FastAPI) or Node.js micro‑services hosting
+              risk‑scoring models using TensorFlow/PyTorch.[web:12]
+            </li>
+            <li>
+              Storage: Encrypted PostgreSQL with strict role‑based access control;
+              offline cache on device synced via secure APIs.
+            </li>
+            <li>
+              Multimodal AI: ASR + transformer language models + simple acoustic
+              features calibrated with clinicians for early detection.[web:12][web:17]
+            </li>
+            <li>
+              Channels: Android CHW app (React Native/Flutter), SMS/USSD gateway
+              for low‑end phones, optional voice IVR line.
+            </li>
+            <li>
+              Governance: Built to align with WHO mhGAP and national mental‑health
+              strategies; CHWs act as augmented navigators, not diagnosticians.[web:27][web:40]
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: REFERENCES -->
+    <section id="view-references" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              Evidence Base &amp; References
+              <span class="pill-mini">Condensed</span>
+            </div>
+            <div class="card-sub">
+              Key sources guiding the MindBridge concept: global burden, rural
+              disparities, CHW evidence, and AI in mental health.
+            </div>
+          </div>
+        </div>
+        <ol class="refs">
+          <li>
+            World mental health report: Transforming mental health for all – World
+            Health Organization (2022/2025 update).[web:22][web:40]
+          </li>
+          <li>
+            A call to action to address rural mental health disparities – NIH /
+            PMC article on provider shortages and access gaps.[web:6]
+          </li>
+          <li>
+            Mobilizing Community Health Workers to Address Mental Health
+            Disparities for Underserved Populations – systematic review of CHW
+            mental‑health interventions.[web:27][web:30]
+          </li>
+          <li>
+            Mental health services in rural India: a big challenge still to be met –
+            analysis of service gaps and policy options.[web:35]
+          </li>
+          <li>
+            Reimagining mental health with Artificial Intelligence and digital tools –
+            overview of AI‑enabled early screening and decision support.[web:17]
+          </li>
+          <li>
+            NIMH / WHO statistics on global prevalence, suicide burden, and
+            economic impact of mental illness.[web:25][web:34]
+          </li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Simple navigation between views
+  const navItems = document.querySelectorAll('.nav-item');
+  const views = {
+    screening: document.getElementById('view-screening'),
+    dashboard: document.getElementById('view-dashboard'),
+    references: document.getElementById('view-references')
+  };
+
+  navItems.forEach(item=>{
+    item.addEventListener('click',()=>{
+      navItems.forEach(n=>n.classList.remove('active'));
+      item.classList.add('active');
+      const v = item.getAttribute('data-view');
+      Object.keys(views).forEach(k=>{
+        views[k].classList.toggle('hidden',k!==v);
+      });
+    });
+  });
+
+  // ID generator
+  function generateRandomId(){
+    const id = 'MB-' + Math.random().toString(36).substring(2,7).toUpperCase();
+    document.getElementById('pid').value = id;
+  }
+
+  // Local log of assessments
+  const historyLog = [];
+
+  function riskLabelFromScore(score){
+    if(score<=2) return 'low';
+    if(score<=5) return 'moderate';
+    if(score<=8) return 'high';
+    return 'crisis';
+  }
+
+  function runRiskAssessment(){
+    const q1 = parseInt(document.getElementById('q1').value,10);
+    const q2 = parseInt(document.getElementById('q2').value,10);
+    const q3 = parseInt(document.getElementById('q3').value,10);
+    const q4 = parseInt(document.getElementById('q4').value,10);
+    const mode = document.getElementById('mode').value;
+    const age = document.getElementById('age').value || 'NA';
+
+    // Basic weighted score (simulated AI)
+    let score = q1 + q2 + q3 + q4*2;
+    if(mode === 'sms') score += 0.5; // assume less nuance via SMS
+
+    const labelKey = riskLabelFromScore(score);
+    const riskScoreEl = document.getElementById('risk-score');
+    const riskLabelEl = document.getElementById('risk-label');
+    const bar = document.getElementById('risk-bar');
+    const meta = document.getElementById('risk-meta');
+    const pill = document.getElementById('risk-pill');
+    const refBody = document.getElementById('ref-body');
+    const refTags = document.getElementById('ref-tags');
+    const offlineNote = document.getElementById('offlineNote');
+
+    const percent = Math.min(100, (score/10)*100);
+    bar.style.width = percent + '%';
+
+    riskScoreEl.textContent = score.toFixed(1);
+
+    riskLabelEl.className = 'risk-label';
+    pill.className = 'pill-mini';
+
+    if(labelKey==='low'){
+      riskLabelEl.textContent = 'Low risk – watchful waiting & psychoeducation';
+      riskLabelEl.classList.add('risk-low');
+      pill.textContent = 'Low risk';
+      pill.style.background='rgba(34,197,94,0.2)';
+      pill.style.color='#bbf7d0';
+      meta.textContent = 'Offer basic psychoeducation, normalise mental‑health help‑seeking, and optionally schedule follow‑up in 1–3 months.';
+      refBody.textContent = 'Provide self‑help material and normalise talking about mood. Encourage the person to return if symptoms worsen. CHW follow‑up can be combined with other routine visits.';
+      refTags.innerHTML = '<span class="ref-chip">Self‑help &amp; psychoeducation</span><span class="ref-chip">Community support groups</span>';
+    }else if(labelKey==='moderate'){
+      riskLabelEl.textContent = 'Moderate risk – structured follow‑up & referral when possible';
+      riskLabelEl.classList.add('risk-moderate');
+      pill.textContent = 'Moderate risk';
+      pill.style.background='rgba(250,204,21,0.2)';
+      pill.style.color='#facc15';
+      meta.textContent = 'Schedule a focused follow‑up visit within 1–2 weeks. Where available, refer to primary‑care doctor or counsellor trained in basic mental‑health care.';
+      refBody.textContent = 'CHW should explore stressors, support system, and coping skills. Encourage visit to nearest primary‑care centre offering mental‑health services. Use mhGAP‑style guidance for brief interventions.';
+      refTags.innerHTML = '<span class="ref-chip">Primary‑care referral</span><span class="ref-chip">Brief counselling</span>';
+    }else if(labelKey==='high'){
+      riskLabelEl.textContent = 'High risk – strong recommendation for mental‑health specialist review';
+      riskLabelEl.classList.add('risk-high');
+      pill.textContent = 'High risk';
+      pill.style.background='rgba(249,115,22,0.25)';
+      pill.style.color='#fed7aa';
+      meta.textContent = 'Arrange referral to psychiatrist / psychologist as early as possible. CHW should involve trusted family member if safe and acceptable.';
+      refBody.textContent = 'High scores suggest significant impairment. CHW coordinates appointment at district hospital, shares warning signs with family, and maintains close contact until formal care starts.';
+      refTags.innerHTML = '<span class="ref-chip">District hospital / NGO clinic</span><span class="ref-chip">Family engagement</span>';
+    }else{
+      riskLabelEl.textContent = 'Crisis – emergency pathway required';
+      riskLabelEl.classList.add('risk-crisis');
+      pill.textContent = 'Crisis risk';
+      pill.style.background='rgba(248,113,113,0.28)';
+      pill.style.color='#fecaca';
+      meta.textContent = 'If there is suicidal intent, recent attempt, severe aggression, or confusion, activate emergency protocol immediately: do not leave the person alone and contact emergency services.';
+      refBody.textContent = 'CHW should stay with the person, involve trusted caregivers, remove access to means of self‑harm where possible, and coordinate urgent transfer to emergency facility or crisis helpline.';
+      refTags.innerHTML = '<span class="ref-chip">Emergency referral</span><span class="ref-chip">Suicide helpline</span>';
+    }
+
+    // Simulate offline note for SMS mode
+    offlineNote.style.display = (mode === 'sms') ? 'block' : 'none';
+
+    // Log in local history and refresh dashboard
+    const entry = {
+      id: document.getElementById('pid').value || 'temp-' + (historyLog.length+1),
+      age: age,
+      mode: mode,
+      score: score.toFixed(1),
+      level: labelKey,
+      ts: new Date()
+    };
+    historyLog.unshift(entry);
+    renderLog();
+  }
+
+  function setFollowup(days){
+    const msg = document.getElementById('followupMsg');
+    const date = new Date();
+    date.setDate(date.getDate()+days);
+    msg.textContent = `Follow‑up reminder scheduled for approximately ${date.toDateString()} (demo – stored only in this browser).`;
+  }
+
+  function renderLog(){
+    const ul = document.getElementById('log-list');
+    ul.innerHTML = '';
+    if(historyLog.length===0){
+      ul.innerHTML = '<li class="log-item"><div class="log-meta">No screenings yet. Run an assessment to see it appear here.</div></li>';
+      return;
+    }
+    historyLog.forEach(e=>{
+      const li = document.createElement('li');
+      li.className='log-item';
+      const top = document.createElement('div');
+      top.className='log-top';
+      const left = document.createElement('div');
+      left.textContent = e.id + ' • Age ' + e.age;
+      const badge = document.createElement('span');
+      badge.className='badge badge-'+e.level;
+      badge.textContent = e.level.toUpperCase() + ' • ' + e.score;
+      top.appendChild(left);
+      top.appendChild(badge);
+      const meta = document.createElement('div');
+      meta.className='log-meta';
+      meta.textContent = `Mode: ${e.mode} • ${e.ts.toLocaleString()}`;
+      li.appendChild(top);
+      li.appendChild(meta);
+      ul.appendChild(li);
+    });
+  }
+
+  // Initialize dashboard
+  renderLog();
+</script>
+</body>
+</html>
